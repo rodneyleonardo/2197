@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHINE CLEANSER — TRANSMISSION 071</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --ink:#ece9e3;
+    --dim:#76746e;
+    --line:rgba(236,233,227,0.13);
+    --line2:rgba(236,233,227,0.22);
+    --mono:'IBM Plex Mono','Noto Sans JP',monospace;
+    --e-expo:cubic-bezier(0.16,1,0.3,1);
+    --e-quint:cubic-bezier(0.83,0,0.17,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;background:#000;overflow:hidden;}
+  body{
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* 4:5 stage, fills the screen height (landscape monitors), letterboxed in black */
+  .stage{
+    position:relative;
+    aspect-ratio:4/5;
+    height:100vh;
+    background:var(--bg);
+    overflow:hidden;
+    container-type:size;
+    box-shadow:0 0 120px rgba(0,0,0,0.8);
+  }
+  @media (max-aspect-ratio:4/5){
+    .stage{height:auto;width:100vw;}
+  }
+
+  #film{position:absolute;inset:0;}
+
+  /* ---------- SCENES ---------- */
+  .scene{position:absolute;inset:0;opacity:0;visibility:hidden;}
+
+  /* text scene */
+  .scene--text{
+    background:var(--bg);
+    display:flex;flex-direction:column;justify-content:center;
+    padding:0 8cqw;
+  }
+  .scene--text .tag{
+    font-size:1.45cqw;letter-spacing:0.24em;color:var(--dim);
+    text-transform:uppercase;margin-bottom:4.4cqw;font-weight:400;
+  }
+  .scene--text .lines .line{display:block;overflow:hidden;}
+  .scene--text .lines .inner{display:block;font-weight:300;color:var(--ink);}
+  .scene--text.size-xl .inner{font-size:5.2cqw;line-height:1.2;}
+  .scene--text.size-l  .inner{font-size:3.5cqw;line-height:1.22;}
+  .scene--text.size-m  .inner{font-size:2.5cqw;line-height:1.55;}
+  .scene--text .small{
+    margin-top:4cqw;font-size:1.5cqw;letter-spacing:0.18em;
+    color:var(--dim);line-height:1.9;font-weight:400;
+  }
+
+  /* image scene */
+  .scene--image{overflow:hidden;background:var(--bg);}
+  .scene--image .frame{position:absolute;inset:0;overflow:hidden;}
+  .scene--image img{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;object-position:50% 45%;display:block;
+    will-change:transform;
+  }
+  .scene--image .scrim{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      linear-gradient(to top, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0) 26%),
+      linear-gradient(to bottom, rgba(10,10,10,0.45) 0%, rgba(10,10,10,0) 20%);
+  }
+  .scene--image .sweep{
+    position:absolute;top:0;bottom:0;left:0;width:1.5px;
+    background:var(--ink);opacity:0;pointer-events:none;
+    box-shadow:0 0 18px rgba(236,233,227,0.5);
+  }
+  .scene--image .cap{
+    position:absolute;left:5cqw;bottom:10.5cqw;
+    font-size:1.5cqw;letter-spacing:0.2em;color:var(--ink);
+    text-transform:uppercase;font-weight:400;
+    text-shadow:0 1px 6px rgba(0,0,0,0.7);
+  }
+
+  /* dot matrix (title) */
+  .dots{
+    margin-top:5cqw;display:grid;grid-template-columns:repeat(14,1fr);
+    gap:1.1cqw;width:38cqw;
+  }
+  .dots i{
+    display:block;width:0.9cqw;height:0.9cqw;border-radius:50%;
+    background:var(--ink);opacity:0.18;
+    animation:dotpulse 2.4s ease-in-out infinite;
+  }
+  @keyframes dotpulse{0%,100%{opacity:0.12;}50%{opacity:0.9;}}
+
+  /* ---------- HUD ---------- */
+  .hud{
+    position:absolute;inset:0;pointer-events:none;z-index:50;
+    font-size:1.4cqw;letter-spacing:0.24em;color:var(--dim);
+    text-transform:uppercase;font-weight:400;
+    text-shadow:0 1px 4px rgba(0,0,0,0.55);
+  }
+  .hud .border{position:absolute;inset:2.6cqw;border:1px solid var(--line);}
+  .hud .row{position:absolute;left:3.6cqw;right:3.6cqw;display:flex;justify-content:space-between;align-items:center;}
+  .hud .row.top{top:3.6cqw;}
+  .hud .row.bot{bottom:3.6cqw;}
+  .hud .mid{color:var(--ink);}
+  .hud .prog{
+    position:absolute;left:3.6cqw;right:3.6cqw;bottom:6.4cqw;height:1px;background:var(--line);
+  }
+  .hud .prog .bar{position:absolute;left:0;top:0;height:100%;width:0;background:var(--ink);}
+  .hud .name{color:var(--dim);}
+
+  /* serial / code sub-rows */
+  .hud .row.subtop{top:6.6cqw;font-size:1.15cqw;color:var(--dim);}
+  .hud .row.subbot{bottom:8.1cqw;font-size:1.15cqw;color:var(--dim);}
+  .hud .pulse{color:var(--ink);animation:pulse 1.6s ease-in-out infinite alternate;}
+  @keyframes pulse{from{opacity:0.3;}to{opacity:1;}}
+  .hud .rec{display:inline-flex;align-items:center;gap:0.7cqw;color:var(--ink);}
+  .hud .rec i{display:block;width:0.7cqw;height:0.7cqw;border-radius:50%;background:var(--ink);
+    animation:recblink 1.1s steps(1) infinite;}
+  @keyframes recblink{50%{opacity:0;}}
+
+  /* registration rulers (frame ticks) */
+  .hud .ruler{position:absolute;left:2.6cqw;right:2.6cqw;height:0.7cqw;pointer-events:none;
+    background:repeating-linear-gradient(90deg, var(--line2) 0 1px, transparent 1px, transparent 5%);}
+  .hud .ruler.t{top:2.6cqw;}
+  .hud .ruler.b{bottom:2.6cqw;}
+
+  /* corner crosshairs */
+  .cross{position:absolute;width:2.2cqw;height:2.2cqw;}
+  .cross::before,.cross::after{content:"";position:absolute;background:var(--line2);}
+  .cross::before{left:50%;top:0;width:1px;height:100%;transform:translateX(-50%);}
+  .cross::after{top:50%;left:0;height:1px;width:100%;transform:translateY(-50%);}
+  .cross.tl{top:2.6cqw;left:2.6cqw;} .cross.tr{top:2.6cqw;right:2.6cqw;}
+  .cross.bl{bottom:2.6cqw;left:2.6cqw;} .cross.br{bottom:2.6cqw;right:2.6cqw;}
+
+  /* grain + scan */
+  .grain{position:absolute;inset:0;z-index:60;pointer-events:none;filter:url(#grain);opacity:0.05;}
+  .scan{
+    position:absolute;left:0;width:100%;height:2px;z-index:61;pointer-events:none;
+    background:linear-gradient(rgba(236,233,227,0),rgba(236,233,227,0.10),rgba(236,233,227,0));
+    animation:scan 9s linear infinite;
+  }
+  @keyframes scan{0%{top:-2%;}100%{top:102%;}}
+  .vig{position:absolute;inset:0;z-index:55;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 45%, transparent 62%, rgba(0,0,0,0.45) 100%);}
+
+  /* loader + hint */
+  #loader{position:absolute;inset:0;z-index:80;background:var(--bg);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.6cqw;letter-spacing:0.3em;color:var(--dim);text-transform:uppercase;
+    transition:opacity 0.8s ease;}
+  #hint{position:absolute;z-index:70;bottom:9.5cqw;left:0;right:0;text-align:center;
+    font-size:1.3cqw;letter-spacing:0.28em;color:var(--dim);text-transform:uppercase;
+    transition:opacity 1s ease;pointer-events:none;}
+</style>
+</head>
+<body>
+
+  <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <filter id="grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" stitchTiles="stitch"/>
+        <feColorMatrix type="saturate" values="0"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="stage" id="stage">
+    <div id="film"></div>
+
+    <div class="hud">
+      <div class="border"></div>
+      <div class="ruler t"></div><div class="ruler b"></div>
+      <span class="cross tl"></span><span class="cross tr"></span>
+      <span class="cross bl"></span><span class="cross br"></span>
+
+      <div class="row top">
+        <span>[ RHOOHC · SHINE CLEANSER ]</span>
+        <span class="mid" id="tc">00:00:00:00</span>
+        <span>[ 071 ]</span>
+      </div>
+
+      <div class="row subtop">
+        <span>USS31 · <span class="pulse">ACTIVE</span></span>
+        <span class="rec"><i></i>REC&nbsp;&nbsp;<span id="frame">F 000000</span></span>
+        <span id="flick">REM-HASHIN · &gt; M: FUTURO?</span>
+      </div>
+
+      <div class="prog"><span class="bar" id="bar"></span></div>
+
+      <div class="row subbot">
+        <span>ALL-BYB USS31 · FLTR-97 3^S CLR-WGHT U8</span>
+        <span class="mid">ETERNALLY UNCLASSIFIABLE.</span>
+        <span>RHOOHC (R) · 50ML / 1.69 FL OZ</span>
+      </div>
+
+      <div class="row bot">
+        <span><span id="sc">01 / 19</span>&nbsp;&nbsp;·&nbsp;&nbsp;<span class="name" id="name">TRANSMISSION</span></span>
+        <span class="mid" id="pct">000%</span>
+      </div>
+    </div>
+
+    <div class="vig"></div>
+    <div class="scan"></div>
+    <div class="grain"></div>
+
+    <div id="hint">CLICK FOR FULLSCREEN · PRESS F</div>
+    <div id="loader">RECEIVING TRANSMISSION</div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+  const film  = document.getElementById('film');
+  const stage = document.getElementById('stage');
+  const barEl = document.getElementById('bar');
+  const pctEl = document.getElementById('pct');
+  const tcEl  = document.getElementById('tc');
+  const scEl  = document.getElementById('sc');
+  const nameEl= document.getElementById('name');
+  const loader= document.getElementById('loader');
+  const hint  = document.getElementById('hint');
+  const frameEl= document.getElementById('frame');
+  const flickEl= document.getElementById('flick');
+  const t0    = performance.now();
+
+  const E_EXPO  = 'cubic-bezier(0.16,1,0.3,1)';
+  const E_QUINT = 'cubic-bezier(0.83,0,0.17,1)';
+
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  // ---- helpers to define scenes ----
+  const T = (tag,size,lines,hold,extra)=>Object.assign({type:'text',tag,size,lines,hold},extra||{});
+  const I = (src,cap,hold,focus,name)=>({type:'image',src,cap,hold,focus:focus||'50% 45%',name:name||cap});
+
+  // ---- THE DOSSIER (full content preserved) ----
+  const scenes = [
+    T('[ TRANSMISSION 071 // 2197 ]','l',
+      ['SHINE CLEANSER','CONCEPT TRANSMISSION','> SYSTEM: 2197'],3600,{title:true,name:'TRANSMISSION'}),
+
+    I('hero.jpg','FIG.01 — UNIT / RHOOHC 50ML',3400,'50% 42%','UNIT'),
+
+    T('[ 01 — DECLARATION ]','xl',
+      ['THIS IS NOT A PRODUCT.','THIS IS A PROTOCOL.'],3200,{name:'DECLARATION'}),
+
+    I('s1.png','FIG.02 — TUBE / SCHEMATIC',3200,'50% 45%','SCHEMATIC'),
+
+    T('[ 02 — CONDITION ]','l',
+      ['THE YEAR IS 2197.','NOISE HAS BEEN CLASSIFIED.','SILENCE IS THE HIGHEST FREQUENCY.'],3500,{name:'CONDITION'}),
+
+    I('s2.png','FIG.03 — UNIT + CASE',3200,'50% 45%','UNIT+CASE'),
+
+    T('[ 03 — POSITION ]','l',
+      ['SHINE CLEANSER OCCUPIES THE SPACE','WHERE UTILITY BECOMES DISCIPLINE.','WHERE ROUTINE BECOMES SIGNAL.'],3700,{name:'POSITION'}),
+
+    I('s3.png','FIG.04 — SUBJECT / RITUAL',3300,'50% 34%','SUBJECT'),
+
+    T('[ 04 — VISUAL LANGUAGE ]','m',
+      ['ENGINEERING ANNOTATIONS MAPPED TO GEOMETRY.','CONSTRUCTION LINES DRAWN OVER SILVER TUBE.',
+       'SCHEMATIC LOGIC APPLIED TO RITUAL OBJECT.','THE DOT MATRIX PULSES LIKE A WAVEFORM.',
+       'NOT DECORATION. TRANSMISSION.'],4800,{name:'VISUAL LANGUAGE'}),
+
+    I('s4.png','FIG.05 — COMPOUND / MACRO',3200,'50% 48%','COMPOUND'),
+
+    T('[ 05 — FREQUENCY ]','m',
+      ['SONIC REFERENCE: MASSIVE ATTACK.','SPECIFICALLY: MEZZANINE. SPECIFICALLY: ANGEL.',
+       'THE FREQUENCY THAT SITS BELOW LANGUAGE.','THAT MOVES THE BODY BEFORE THE MIND REGISTERS.',
+       'SHINE CLEANSER OPERATES ON THAT FREQUENCY.','YOU FEEL IT CLEAN BEFORE YOU SEE IT.',
+       'THAT IS THE PROTOCOL.'],5800,{name:'FREQUENCY'}),
+
+    I('s5.png','FIG.06 — SUBJECT / 2197',3300,'50% 30%','SUBJECT'),
+
+    T('[ 06 — 光 / LIGHT ]','m',
+      ['本当のクリーンは、光を纏う。','TRUE CLEAN WRAPS ITSELF IN LIGHT.',
+       '余分なノイズを落とし、本質を磨く。','STRIP AWAY EXCESS NOISE.','POLISH THE ESSENCE.'],4800,{name:'光 / LIGHT'}),
+
+    I('s6.png','FIG.07 — TUBE / ELEVATION',3200,'50% 42%','ELEVATION'),
+
+    T('[ 07 — BRAND WORLD ]','m',
+      ['TOKYO DYSTOPIA. MINIMAL INFRASTRUCTURE.','THE BATHROOM AS CONTROL ROOM.',
+       'THE TUBE AS INSTRUMENT.','THE RITUAL AS SYSTEM UPDATE.',
+       'NO SENTIMENT. NO WARMTH.','PRECISION IS THE INTIMACY.'],5200,{name:'BRAND WORLD'}),
+
+    I('hero.jpg','FIG.08 — UNIT / FINAL',3200,'50% 55%','FINAL'),
+
+    T('[ 08 — DIRECTIVE ]','l',
+      ['SHINE IS DISCIPLINE.','NOT DECORATION.','REFINE YOUR SIGNAL.',
+       'NOT WHAT APPEARS.','WHAT REMAINS.'],4400,{name:'DIRECTIVE'}),
+
+    T('[ 09 — STATUS ]','l',
+      ['CLASSIFICATION ATTEMPT: FAILED.','STATUS: ETERNALLY UNCLASSIFIABLE.'],3200,{name:'STATUS'}),
+
+    T('[ ALL-BYB USS31 · FLTR-97 ]','l',
+      ['TRANSMISSION COMPLETE: 29-12 // 2197','> END OF DOSSIER_'],3800,
+      {small:['3^S CLR-WGHT U8','RHOOHC (R) · 50ML / 1.69 FL OZ'],name:'END'}),
+  ];
+
+  const totalHold = scenes.reduce((a,s)=>a+s.hold,0);
+  scEl.textContent = '01 / '+String(scenes.length).padStart(2,'0');
+
+  // ---- build DOM ----
+  function dotMatrix(){
+    let h='<div class="dots">';
+    for(let i=0;i<42;i++){
+      const on = Math.random()>0.45;
+      const d = (Math.random()*2.4).toFixed(2);
+      h+=`<i style="animation-delay:${d}s;opacity:${on?0.6:0.14}"></i>`;
+    }
+    return h+'</div>';
+  }
+
+  scenes.forEach((s)=>{
+    const el=document.createElement('div');
+    el.className='scene scene--'+s.type;
+    if(s.type==='text'){
+      el.classList.add('size-'+s.size);
+      let h=`<div class="tag">${s.tag}</div><div class="lines">`;
+      s.lines.forEach(l=>{h+=`<span class="line"><span class="inner">${l===''?'&nbsp;':esc(l)}</span></span>`;});
+      h+='</div>';
+      if(s.small) h+=`<div class="small">${s.small.map(esc).join('<br>')}</div>`;
+      if(s.title) h+=dotMatrix();
+      el.innerHTML=h;
+      s.lineEls=[...el.querySelectorAll('.inner')];
+      s.tagEl=el.querySelector('.tag');
+      s.smallEl=el.querySelector('.small');
+    } else {
+      el.innerHTML=`<div class="frame"><img src="${s.src}" alt="" style="object-position:${s.focus}"><div class="scrim"></div></div><div class="sweep"></div><div class="cap">${esc(s.cap)}</div>`;
+      s.img=el.querySelector('img');
+      s.sweep=el.querySelector('.sweep');
+      s.capEl=el.querySelector('.cap');
+    }
+    film.appendChild(el);
+    s.el=el;
+  });
+
+  // ---- scene playback ----
+  let z=1;
+  function enter(s){
+    s.el.style.visibility='visible';
+    s.el.style.zIndex=(++z);
+
+    if(s.type==='text'){
+      s.el.animate([{opacity:0},{opacity:1}],{duration:260,fill:'both'});
+      if(s.tagEl) s.tagEl.animate(
+        [{opacity:0,transform:'translateY(60%)'},{opacity:1,transform:'none'}],
+        {duration:760,easing:E_EXPO,fill:'backwards'});
+      s.lineEls.forEach((ln,i)=>{
+        const a=ln.animate(
+          [{transform:'translateY(118%)',opacity:0},
+           {transform:'translateY(0)',opacity:1}],
+          {duration:920,delay:160+i*90,easing:E_EXPO,fill:'backwards'});
+        // clear transform after reveal -> no composite layer, crisp text
+        a.onfinish=()=>{ln.style.transform='none';};
+      });
+      if(s.smallEl) s.smallEl.animate([{opacity:0},{opacity:1}],
+        {duration:800,delay:160+s.lineEls.length*90+200,easing:E_EXPO,fill:'backwards'});
+    } else {
+      s.el.animate([{opacity:0},{opacity:1}],{duration:520,easing:E_EXPO,fill:'both'});
+      s.img.animate([{transform:'scale(1.13)'},{transform:'scale(1.0)'}],
+        {duration:s.hold+1400,easing:'cubic-bezier(0.22,0.55,0.31,1)',fill:'both'});
+      const w=s.el.clientWidth||1080;
+      s.sweep.animate(
+        [{transform:'translateX(-2px)',opacity:0},
+         {opacity:1,offset:0.12},{opacity:1,offset:0.8},
+         {transform:'translateX('+w+'px)',opacity:0}],
+        {duration:900,easing:E_QUINT,fill:'both'});
+      if(s.capEl) s.capEl.animate([{opacity:0},{opacity:1}],
+        {duration:700,delay:620,easing:E_EXPO,fill:'both'});
+    }
+  }
+
+  function exit(s){
+    const kf = s.type==='text'
+      ? [{opacity:1,transform:'translateY(0)'},
+         {opacity:0,transform:'translateY(-2%)'}]
+      : [{opacity:1},{opacity:0}];
+    const a=s.el.animate(kf,{duration:680,easing:E_QUINT,fill:'forwards'});
+    a.onfinish=()=>{s.el.style.visibility='hidden';};
+  }
+
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  let loopStart=performance.now();
+
+  async function run(){
+    while(true){
+      loopStart=performance.now();
+      for(let i=0;i<scenes.length;i++){
+        const s=scenes[i];
+        scEl.textContent=String(i+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0');
+        nameEl.textContent=s.name||'';
+        enter(s);
+        await wait(s.hold);
+        exit(s);
+      }
+    }
+  }
+
+  // ---- HUD readouts ----
+  function pad(n,l){return String(n).padStart(l,'0');}
+  function hud(){
+    let p=(performance.now()-loopStart)/totalHold;
+    if(p<0)p=0; if(p>1)p=1;
+    barEl.style.width=(p*100).toFixed(2)+'%';
+    pctEl.textContent=pad(Math.floor(p*100),3)+'%';
+    const ms=(performance.now()-loopStart);
+    const tf=Math.floor(ms/1000*30);
+    const ss=Math.floor(tf/30);
+    tcEl.textContent='00:'+pad(Math.floor(ss/60),2)+':'+pad(ss%60,2)+':'+pad(tf%30,2);
+    // continuous frame counter (never resets) — the recorder's running number
+    const fc=Math.floor((performance.now()-t0)/(1000/30))%1000000;
+    frameEl.textContent='F '+pad(fc,6);
+    requestAnimationFrame(hud);
+  }
+
+  // ---- data flicker (transmission corruption on the serial label) ----
+  const GLYPHS='#@%!^~*';
+  flickEl.dataset.base=flickEl.textContent;
+  (function flick(){
+    const base=flickEl.dataset.base;
+    const i=Math.floor(Math.random()*base.length);
+    if(base[i] && base[i].trim()!==''){
+      const g=GLYPHS[Math.floor(Math.random()*GLYPHS.length)];
+      flickEl.textContent=base.slice(0,i)+g+base.slice(i+1);
+      setTimeout(()=>{flickEl.textContent=base;},80);
+    }
+    setTimeout(flick, 2200+Math.random()*2600);
+  })();
+
+  // ---- grain ----
+  const turb=document.querySelector('#grain feTurbulence');
+  (function grain(){turb.setAttribute('seed',Math.floor(Math.random()*100));setTimeout(grain,90);})();
+
+  // ---- fullscreen ----
+  function fs(){const d=document.documentElement;
+    if(!document.fullscreenElement){(d.requestFullscreen||d.webkitRequestFullscreen).call(d);}
+    else{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}}
+  stage.addEventListener('click',fs);
+  window.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')fs();});
+
+  // ---- preload then start ----
+  function preload(){
+    const srcs=[...new Set(scenes.filter(s=>s.type==='image').map(s=>s.src))];
+    let done=0;
+    return Promise.all(srcs.map(src=>new Promise(res=>{
+      const im=new Image();
+      im.onload=im.onerror=()=>{done++;loader.textContent='RECEIVING TRANSMISSION · '+pad(Math.round(done/srcs.length*100),3)+'%';res();};
+      im.src=src;
+    })));
+  }
+
+  preload().then(()=>{
+    loader.style.opacity='0';
+    setTimeout(()=>loader.remove(),800);
+    requestAnimationFrame(hud);
+    run();
+    setTimeout(()=>{hint.style.opacity='0';},5000);
+  });
+})();
+</script>
+</body>
+</html>
